@@ -104,6 +104,20 @@ async function presentationToSlides(p: string, progress: Progress, title: string
   return { slides, r };
 }
 
+interface WebImport {
+  file: string;
+  entry: string;
+  title: string;
+  files: number;
+}
+
+async function webToSlide(p: string, progress: Progress, name: string) {
+  progress(`אורז מצגת HTML: ${name}`);
+  const r = await invoke<WebImport>("import_web", { path: p });
+  const slide: Slide = { id: uid(), content: { kind: "web", file: r.file, entry: r.entry, title: r.title } };
+  return { slide, r };
+}
+
 /** Any supported file → slides (used to insert pages/slides/images into an existing item). */
 export async function slidesFromPath(p: string, progress: Progress): Promise<Slide[]> {
   const ext = extOf(p);
@@ -120,6 +134,7 @@ export async function slidesFromPath(p: string, progress: Progress): Promise<Sli
   }
   if (EXT.pdf.includes(ext)) return pdfToSlides(p, progress, title);
   if (EXT.presentation.includes(ext)) return (await presentationToSlides(p, progress, title)).slides;
+  if (EXT.web.includes(ext)) return [(await webToSlide(p, progress, title)).slide];
   throw new Error(`${title}.${ext}: סוג קובץ לא נתמך`);
 }
 
@@ -156,6 +171,9 @@ export async function importPaths(paths: string[], progress: Progress): Promise<
             media: { ...DEFAULT_MEDIA, autoplay: false },
           }),
         );
+      } else if (EXT.web.includes(ext)) {
+        const { slide, r } = await webToSlide(p, progress, title);
+        items.push(newItem({ type: "web", title: r.title || title, slides: [slide], note: "HTML" }));
       } else if (EXT.bundle.includes(ext)) {
         bundles.push(p);
       } else {
@@ -204,7 +222,7 @@ export function referencedFiles(items: Item[]): string[] {
         if (c.thumb) out.add(c.thumb);
         c.videos?.forEach((v) => out.add(v.file));
         c.overlay?.forEach((b) => b.file && out.add(b.file));
-      } else if (c.kind === "video") out.add(c.file);
+      } else if (c.kind === "video" || c.kind === "web") out.add(c.file);
     }
   return [...out];
 }

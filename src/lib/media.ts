@@ -1,4 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { isMac } from "./platform";
 import { create } from "zustand";
 
 /** Bumped when files arrive from the cloud → thumbnails re-request their images. */
@@ -42,7 +43,15 @@ export const EXT = {
   pdf: ["pdf"],
   presentation: ["pptx", "ppt", "ppsx", "pps", "pptm", "odp", "potx"],
   bundle: ["zip", "bima"],
+  web: ["html", "htm"],
 };
+
+/** An HTML presentation's page, served from its archive with real paths (web.rs) so its own
+ *  relative links work. Windows serves custom schemes as http://<scheme>.localhost. */
+export function webUrl(file: string, entry: string) {
+  const path = entry.split("/").map(encodeURIComponent).join("/");
+  return `${isMac ? "bimaweb://localhost" : "http://bimaweb.localhost"}/${file}/${path}`;
+}
 
 export function extOf(path: string) {
   const m = /\.([^.\\/]+)$/.exec(path);

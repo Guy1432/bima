@@ -108,9 +108,10 @@ export async function pickAndImport() {
     filters: [
       {
         name: "כל הקבצים הנתמכים",
-        extensions: [...EXT.presentation, ...EXT.pdf, ...EXT.video, ...EXT.image],
+        extensions: [...EXT.presentation, ...EXT.pdf, ...EXT.video, ...EXT.image, ...EXT.web],
       },
       { name: "מצגות", extensions: EXT.presentation },
+      { name: "מצגות HTML", extensions: EXT.web },
       { name: "PDF", extensions: EXT.pdf },
       { name: "וידאו", extensions: EXT.video },
       { name: "תמונות", extensions: EXT.image },

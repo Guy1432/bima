@@ -1,4 +1,4 @@
-export type ItemType = "presentation" | "pdf" | "video" | "youtube" | "image" | "text";
+export type ItemType = "presentation" | "pdf" | "video" | "youtube" | "image" | "text" | "web";
 
 export interface VideoOverlay {
   file: string;
@@ -89,7 +89,9 @@ export type SlideContent =
   | { kind: "video"; file: string; trimStart?: number; trimEnd?: number }
   /** start / end: absolute seconds in the YouTube video (the clip plays only between them) */
   | { kind: "youtube"; videoId: string; start?: number; end?: number }
-  | { kind: "text"; text: TextSlideData };
+  | { kind: "text"; text: TextSlideData }
+  /** an HTML presentation, played live: `file` = its archive in the media library, `entry` = the page */
+  | { kind: "web"; file: string; entry: string; title?: string };
 
 export interface Slide {
   id: string;

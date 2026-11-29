@@ -11,6 +11,8 @@ export const EV = {
   remoteKey: "remote-key",
   presenter: "presenter-state",
   fx: "stage-fx",
+  webCmd: "web-cmd",
+  webStatus: "web-status",
 } as const;
 
 export function send<T>(event: string, payload?: T) {

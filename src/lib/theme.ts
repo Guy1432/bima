@@ -35,4 +35,5 @@ export const TYPE_COLOR: Record<ItemType, string> = {
   youtube: "#f43f5e",
   image: "#10b981",
   text: "#a855f7",
+  web: "#14b8a6",
 };

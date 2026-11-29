@@ -16,6 +16,7 @@ import { useShowClock } from "@/lib/showClock";
 import { slideHasMedia, type MediaStatus } from "@/lib/types";
 import { peekNext, useSession } from "@/store/session";
 import { remoteAction } from "./useKeyboard";
+import { useWebDeck } from "./webdeck";
 
 export interface RemoteStatus {
   state: "off" | "searching" | "connected" | "no-bluetooth";
@@ -52,10 +53,13 @@ function snapshot() {
   const s = useSession.getState();
   const item = s.items.find((i) => i.id === s.live.itemId);
   const clip = (t: string) => (t.length > 28 ? t.slice(0, 27) + "…" : t);
+  // inside an HTML presentation: its own slide count, when the page makes it clear
+  const deck = useWebDeck.getState();
+  const inDeck = deck.total > 0 && deck.key === s.live.key;
   return {
     t: "st",
-    i: s.live.slide ? s.live.slideIndex + 1 : 0,
-    n: s.live.slide ? (item?.slides.length ?? 0) : 0,
+    i: inDeck ? deck.index : s.live.slide ? s.live.slideIndex + 1 : 0,
+    n: inDeck ? deck.total : s.live.slide ? (item?.slides.length ?? 0) : 0,
     it: clip(item?.title ?? ""),
     nx: clip(nextLabel()),
     bk: s.live.blackout,
@@ -152,6 +156,7 @@ export function startRemote() {
     // reached the very last slide of the run-of-show
     if (moved && live.slide && !peekNext(st)) buzz("last");
   });
+  useWebDeck.subscribe(() => pushState());
   useShowClock.subscribe(() => {
     fired = new Set();
     pushState(true);

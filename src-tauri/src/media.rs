@@ -8,7 +8,10 @@ use std::{
 use tauri::{ipc::InvokeBody, AppHandle, Manager};
 
 pub fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let d = app.path().app_data_dir().map_err(e2s)?;
+    let d = match crate::sandbox() {
+        Some(d) => d,
+        None => app.path().app_data_dir().map_err(e2s)?,
+    };
     fs::create_dir_all(&d).map_err(e2s)?;
     Ok(d)
 }

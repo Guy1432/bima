@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { EV, useTauriEvent } from "@/lib/events";
 import type { MediaStatus } from "@/lib/types";
 import { formatTime } from "@/lib/utils";
-import { Film, Youtube } from "lucide-react";
+import { Film, Globe, Youtube } from "lucide-react";
 import type { LiveState, MediaSettings, Slide } from "@/lib/types";
 import { DEFAULT_MEDIA } from "@/lib/types";
 import { mediaUrl, useMediaEpoch, youtubeThumb } from "@/lib/media";
@@ -13,6 +13,7 @@ import { VideoPlayer, YouTubePlayer, type PlayerRole } from "./players";
 import { PresenterLayer, usePresenterFeed, zoomStyle } from "./PresenterLayer";
 import { viewStyle } from "@/lib/docview";
 import { Effects } from "./Effects";
+import { WebSlide } from "./WebSlide";
 
 interface SlideViewProps {
   slide: Slide;
@@ -68,6 +69,8 @@ export function SlideView({ slide, role, mediaKey, media, startedAt, silence }: 
       ) : (
         <img src={youtubeThumb(c.videoId)} className="absolute inset-0 h-full w-full bg-black object-contain" alt="" />
       );
+    case "web":
+      return <WebSlide file={c.file} entry={c.entry} role={role} mediaKey={mediaKey} />;
     case "image": {
       if (!c.aspect || (!c.videos?.length && !c.overlay?.length))
         return (
@@ -185,6 +188,13 @@ export function SlideThumb({ slide }: { slide: Slide }) {
       );
     case "text":
       return <FitBox aspect={16 / 9}>{(w) => <TextSlideView data={c.text} width={w} />}</FitBox>;
+    case "web":
+      return (
+        <>
+          <WebSlide file={c.file} entry={c.entry} role="static" mediaKey="" />
+          <Globe className="absolute bottom-1.5 left-1.5 size-4 text-white/90 drop-shadow" />
+        </>
+      );
   }
 }
 

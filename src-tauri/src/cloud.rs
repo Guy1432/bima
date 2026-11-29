@@ -70,6 +70,9 @@ fn keyring_entry() -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEYRING_SERVICE, "refresh_token").map_err(e2s)
 }
 fn refresh_token() -> Option<String> {
+    if crate::sandbox().is_some() {
+        return None; // a sandbox never sees the real account
+    }
     keyring_entry().ok()?.get_password().ok()
 }
 pub fn signed_in() -> bool {

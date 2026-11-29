@@ -170,6 +170,9 @@ async function renderVideoAreas(ctx: CanvasRenderingContext2D, videos: VideoOver
 export async function renderSlide(slide: Slide): Promise<Page> {
   const c = slide.content;
   switch (c.kind) {
+    case "web":
+      // a live page can't be photographed from here; exportableSlides leaves these out
+      throw new Error("מצגת HTML לא נכללת בייצוא");
     case "text": {
       const h = (PAGE_W * 9) / 16;
       const canvas = await renderReact(createElement(TextSlideView, { data: c.text, width: PAGE_W }), PAGE_W, h);
@@ -326,7 +329,7 @@ async function buildPptx(pages: Page[], title: string, tick: () => void, isCance
 /* ------------------------------------------------------------- entry */
 
 export function exportableSlides(items: Item[], includeHidden: boolean) {
-  return items.flatMap((it) => it.slides.filter((s) => includeHidden || !s.hidden));
+  return items.flatMap((it) => it.slides.filter((s) => (includeHidden || !s.hidden) && s.content.kind !== "web"));
 }
 
 /** Renders and writes the file. Resolves false if cancelled. */

@@ -42,6 +42,7 @@ import { closeProjector, openProjector, refreshMonitors } from "./actions";
 import { PresenterView, ToolBar, ToolSurface, useBigView } from "./PresenterTools";
 import { WowGrid } from "./WowPanel";
 import { useShowClock } from "@/lib/showClock";
+import { useWebDeck } from "./webdeck";
 
 const cmd = (c: MediaCommand) => send<MediaCommand>(EV.mediaCmd, c);
 
@@ -347,6 +348,8 @@ export function LivePanel() {
   const live = useSession((s) => s.live);
   const projectorOpen = useSession((s) => s.projector.open);
   const liveItem = useSession((s) => s.items.find((i) => i.id === s.live.itemId));
+  // an HTML presentation counts its own slides, when the page makes that clear
+  const deck = useWebDeck((d) => (d.total > 0 && d.key === live.key ? d : null));
   const next = useSession(useShallow((s) => peekNext(s) ?? { slide: null, item: null, index: -1 }));
   const stale = useSession((s) => {
     if (!s.live.slide) return false;
@@ -402,7 +405,7 @@ export function LivePanel() {
             )}
             {liveItem && (
               <span className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular">
-                {live.slideIndex + 1}/{liveItem.slides.length}
+                {deck ? `${deck.index}/${deck.total}` : `${live.slideIndex + 1}/${liveItem.slides.length}`}
               </span>
             )}
           </div>

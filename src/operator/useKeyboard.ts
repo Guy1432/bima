@@ -11,6 +11,7 @@ import { redo, undo } from "@/store/history";
 import { fireFx, WOWS } from "./WowPanel";
 import { openProjector } from "./actions";
 import { doc } from "./DocControls";
+import { startWebDeck, webStep } from "./webdeck";
 
 interface KeyInfo {
   key: string;
@@ -115,14 +116,14 @@ function handleKey(k: KeyInfo): boolean {
     ["PageDown", " ", "Enter", "ArrowDown", ...forward].includes(k.key) ||
     ["PageDown", "Space", "Enter", "NumpadEnter", "ArrowDown", "KeyN", ...forward].includes(code)
   ) {
-    if (!clickerMediaStep(1)) s.next();
+    if (!webStep(1) && !clickerMediaStep(1)) s.next();
     return true;
   }
   if (
     ["PageUp", "Backspace", "ArrowUp", ...back].includes(k.key) ||
     ["PageUp", "Backspace", "ArrowUp", "KeyP", ...back].includes(code)
   ) {
-    if (!clickerMediaStep(-1)) s.prev();
+    if (!webStep(-1) && !clickerMediaStep(-1)) s.prev();
     return true;
   }
   // Clicker "blank screen" button: Logitech R400/R500/Spotlight send "." ; others send "B" or ","
@@ -189,10 +190,10 @@ export function remoteAction(c: string, a?: string): boolean {
   const s = useSession.getState();
   switch (c) {
     case "next":
-      if (!clickerMediaStep(1)) s.next();
+      if (!webStep(1) && !clickerMediaStep(1)) s.next();
       return true;
     case "prev":
-      if (!clickerMediaStep(-1)) s.prev();
+      if (!webStep(-1) && !clickerMediaStep(-1)) s.prev();
       return true;
     case "black":
       s.toggleBlackout("black");
@@ -222,6 +223,7 @@ export function remoteAction(c: string, a?: string): boolean {
 let shortcutChain: Promise<unknown> = Promise.resolve();
 
 export function useKeyboard() {
+  useEffect(() => startWebDeck(), []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Undo / redo (by physical key, so it works with a Hebrew layout). Inside text fields

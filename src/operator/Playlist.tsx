@@ -31,7 +31,7 @@ import {
   Trash2,
   Type,
   Upload,
-  Youtube, FileDown } from "lucide-react";
+  Youtube, FileDown, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/primitives";
 import { InlineRename } from "@/components/InlineRename";
@@ -63,6 +63,7 @@ export const TYPE_META: Record<ItemType, { icon: typeof Film; label: string }> =
   youtube: { icon: Youtube, label: "YouTube" },
   image: { icon: ImageIcon, label: "תמונה" },
   text: { icon: Type, label: "טקסט" },
+  web: { icon: Globe, label: "HTML" },
 };
 
 const firstVisible = (item: Item) => Math.max(0, item.slides.findIndex((s) => !s.hidden));

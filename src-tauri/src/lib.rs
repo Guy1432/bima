@@ -4,6 +4,7 @@ mod media;
 mod presentation;
 mod remote;
 mod system;
+mod web;
 mod sync_plan;
 
 use serde::Serialize;
@@ -11,6 +12,19 @@ use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
     WindowEvent,
 };
+
+/// Debug builds only: BIMA_SANDBOX=<folder> runs Bima on a separate library with the cloud
+/// off, for trying things without touching the real projects. Release builds ignore it.
+pub(crate) fn sandbox() -> Option<std::path::PathBuf> {
+    #[cfg(debug_assertions)]
+    {
+        std::env::var_os("BIMA_SANDBOX").map(std::path::PathBuf::from)
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        None
+    }
+}
 
 pub(crate) fn e2s<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
@@ -311,6 +325,11 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // HTML presentations, served from their archive in the media library (web.rs)
+        .register_asynchronous_uri_scheme_protocol("bimaweb", |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            std::thread::spawn(move || responder.respond(web::serve(&app, &request)));
+        })
         .setup(|app| {
             let h = app.handle().clone();
             library::migrate_legacy(&h);
@@ -339,6 +358,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            web::import_web,
             list_monitors,
             open_projector,
             close_projector,
